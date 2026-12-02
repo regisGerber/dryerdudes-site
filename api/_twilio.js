@@ -20,7 +20,7 @@ function normalizeE164US(phoneRaw) {
   return p; // fallback; Twilio may reject if invalid
 }
 
-async function sendSmsTwilio({ to, body, statusCallbackUrl }) {
+async function sendSmsTwilio({ to, body, statusCallbackUrl, timeoutMs }) {
   const sid = requireEnv("TWILIO_ACCOUNT_SID");
   const token = requireEnv("TWILIO_AUTH_TOKEN");
   const from = requireEnv("TWILIO_FROM_NUMBER");
@@ -43,12 +43,16 @@ async function sendSmsTwilio({ to, body, statusCallbackUrl }) {
       "Content-Type": "application/x-www-form-urlencoded",
     },
     body: params,
+    ...(timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : {}),
   });
 
   const data = await resp.json();
   if (!resp.ok) {
-    const msg = `Twilio send failed: ${resp.status} ${JSON.stringify(data)}`;
-    throw new Error(msg.slice(0, 800));
+    // Keep credentials, phone numbers, and message text out of error responses/logs.
+    const error = new Error(`Twilio send failed: HTTP ${resp.status}`);
+    error.status = resp.status;
+    error.code = Number(data?.code) || null;
+    throw error;
   }
 
   return data; // includes sid, status, etc.
