@@ -1,6 +1,10 @@
 {
   "crons": [
     {
+      "path": "/api/send-warranty-alerts",
+      "schedule": "*/5 * * * *"
+    },
+    {
       "path": "/api/send-reminders",
       "schedule": "*/5 * * * *"
     },
@@ -16,5 +20,9 @@
       "path": "/api/send-review-requests",
       "schedule": "*/5 * * * *"
     }
-  ]
+  ],
+  "functions": {
+    "api/send-warranty-alerts.js": { "maxDuration": 120 },
+    "api/job-help-submit-question.js": { "maxDuration": 60 }
+  }
 }

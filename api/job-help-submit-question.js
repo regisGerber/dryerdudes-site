@@ -1,3 +1,5 @@
+import warrantySms from "../lib/warranty-sms.cjs";
+
 function requireEnv(name) {
   const v = process.env[name];
   if (!v) throw new Error(`Missing env var: ${name}`);
@@ -236,6 +238,21 @@ export default async function handler(req, res) {
       });
     }
 
+    const row = Array.isArray(insertResp.data) ? insertResp.data[0] : null;
+    const isWarranty = predictedAnswerKey.toLowerCase() === "warranty" ||
+      /^WARRANTY REVIEW REQUEST/i.test(question);
+
+    // The database queues the alert in the same transaction as the ticket.
+    // Await the first attempt; the protected cron can recover any pending send.
+    // Notification failure must never tell the customer that a saved ticket failed.
+    if (isWarranty && row?.id) {
+      try {
+        await warrantySms.deliverWarrantyAlert(row.id);
+      } catch {
+        console.error("Warranty SMS deferred; the saved ticket remains queued.");
+      }
+    }
+
     await logCustomerAction({
       supabaseUrl: SUPABASE_URL,
       serviceRole: SERVICE_ROLE,
@@ -247,8 +264,6 @@ export default async function handler(req, res) {
         predicted_answer_key: predictedAnswerKey || null,
       },
     });
-
-    const row = Array.isArray(insertResp.data) ? insertResp.data[0] : null;
 
     return res.status(200).json({
       ok: true,

@@ -215,6 +215,7 @@ module.exports = async function handler(req, res) {
 
     const optionalSecret = process.env.FOLLOWUP_SECRET || process.env.CRON_SECRET || "";
     const suppliedSecret =
+      String(req.headers.authorization || "").replace(/^Bearer\s+/i, "") ||
       req.query?.secret ||
       req.headers["x-cron-secret"] ||
       req.body?.secret ||
