@@ -4,8 +4,9 @@ export default async function handler(req, res) {
   try {
     const body = req.body;
 
-    const SUPABASE_URL = https://amuprwbuhcupxfklmyzn.supabase.co;
-    const SERVICE_ROLE = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFtdXByd2J1aGN1cHhma2xteXpuIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc2OTI3MzMxOSwiZXhwIjoyMDg0ODQ5MzE5fQ.7YB-uGsVauWRNqOhxsH6ja8tB34jrqsI0XIYNPcoRDg;
+    const SUPABASE_URL = process.env.SUPABASE_URL;
+    const SERVICE_ROLE = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!SUPABASE_URL || !SERVICE_ROLE) return res.status(503).json({ error: "Service unavailable" });
 
     const r = await fetch(`${SUPABASE_URL}/rest/v1/requests`, {
       method: "POST",
