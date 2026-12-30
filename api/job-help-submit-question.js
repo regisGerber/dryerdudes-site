@@ -183,6 +183,12 @@ export default async function handler(req, res) {
       });
     }
 
+    const isWarranty = predictedAnswerKey.toLowerCase() === "warranty" ||
+      /^WARRANTY REVIEW REQUEST/i.test(question);
+    if (!isWarranty) {
+      return res.status(403).json({ ok: false, code: "warranty_only", error: "We’re only accepting warranty requests for past repairs." });
+    }
+
     const booking = await getBookingByJobRef({
       supabaseUrl: SUPABASE_URL,
       serviceRole: SERVICE_ROLE,
@@ -234,18 +240,15 @@ export default async function handler(req, res) {
       return res.status(500).json({
         ok: false,
         error: "Could not submit question.",
-        details: insertResp.data,
       });
     }
 
     const row = Array.isArray(insertResp.data) ? insertResp.data[0] : null;
-    const isWarranty = predictedAnswerKey.toLowerCase() === "warranty" ||
-      /^WARRANTY REVIEW REQUEST/i.test(question);
 
     // The database queues the alert in the same transaction as the ticket.
     // Await the first attempt; the protected cron can recover any pending send.
     // Notification failure must never tell the customer that a saved ticket failed.
-    if (isWarranty && row?.id) {
+    if (row?.id) {
       try {
         await warrantySms.deliverWarrantyAlert(row.id);
       } catch {
@@ -268,13 +271,12 @@ export default async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       request_id: row?.id || null,
-      message: "Question sent. Dryer Dudes will respond by email.",
+      message: "Warranty request received. Dryer Dudes will respond by email.",
     });
   } catch (err) {
     return res.status(500).json({
       ok: false,
       error: "Server error",
-      message: err?.message || String(err),
     });
   }
 }

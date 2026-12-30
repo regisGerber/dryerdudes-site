@@ -51,7 +51,9 @@ async function fake(options, run) {
         else if (value.startsWith('lte.') && !(Date.parse(item[key]) <= Date.parse(value.slice(4)))) return false;
       }
       if (url.searchParams.has('or')) {
-        return (item.status === 'pending' && Date.parse(item.next_attempt_at) <= Date.now()) ||
+        const filter = url.searchParams.get('or');
+        return (filter.includes('status.eq.pending,') && item.status === 'pending' && Date.parse(item.next_attempt_at) <= Date.now()) ||
+          (filter.includes('status.eq.queued,') && item.status === 'queued' && Date.parse(item.next_attempt_at) <= Date.now()) ||
           (item.status === 'sending' && Date.parse(item.locked_at) <= Date.now() - 600000);
       }
       return true;
@@ -311,4 +313,14 @@ test('delivery status exposes only safe fields and message text is bounded', asy
   assert(message.length < 600);
   assert.match(message, /Customer: Someone Injected label/);
   assert(!message.includes('Customer acknowledged'));
+});
+
+test('idle noon maintenance reads only the warranty queue, once', async () => {
+  await fake({ rows: [row({status:'delivered'}), row({status:'failed'}), row({next_attempt_at: future()})] }, async state => {
+    assert.equal((await processWarrantyAlerts()).processed, 0);
+    assert.equal(state.db.length, 1);
+    assert.equal(state.db[0].url.pathname, '/rest/v1/warranty_sms_alerts');
+    assert.equal(state.db[0].method, 'GET');
+    assert.equal(state.sends.length + state.checks.length, 0);
+  });
 });

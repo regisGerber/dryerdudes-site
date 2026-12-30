@@ -1,4 +1,5 @@
 const { timingSafeEqual } = require("node:crypto");
+const { isPacificNoon } = require("../lib/warranty-only.cjs");
 const warrantySms = require("../lib/warranty-sms.cjs");
 
 function authorized(req) {
@@ -21,6 +22,9 @@ module.exports = async function handler(req, res) {
 
   try {
     if (req.method === "GET") {
+      if (!isPacificNoon()) {
+        return res.status(200).json({ ok: true, skipped: "outside_pacific_noon" });
+      }
       const result = await warrantySms.processWarrantyAlerts();
       return res.status(200).json({ ok: true, result });
     }

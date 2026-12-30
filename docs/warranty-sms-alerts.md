@@ -4,6 +4,23 @@ Warranty submissions are identified by the form's `predicted_answer_key: "warran
 or the legacy `WARRANTY REVIEW REQUEST` heading. Normal help questions do not send
 warranty texts.
 
+## Warranty-only service
+
+The production routing rules in vercel.json send the public site and old booking
+links to warranty.html. New booking, offer, reminder, follow-up, and review APIs
+are paused before they reach their original handlers. Staff access, manager
+history and billing remain available. A customer must submit the original job
+number and email. No database lookup happens on page load. The help endpoint
+accepts warranty reviews only. Submissions never schedule or charge for a visit.
+
+To reopen, revert the warranty-only change on the production branch while
+retaining the earlier server configuration cleanup. Before restoring the old
+schedules, check old slots, outstanding offers, reminder and review queues and
+follow-up eligibility so old messages do not go out unexpectedly. Verify current
+pricing, coverage, available days, customer contact details and phone greeting.
+Test on a preview first and recheck the public site and schedules after release.
+No database restoration or historical replay is needed.
+
 ## Delivery
 
 The database trigger queues an alert in `public.warranty_sms_alerts` in the same
@@ -21,9 +38,13 @@ Existing configuration is reused:
 - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`: existing server database access.
 - `CRON_SECRET`: production-only secret authenticating the maintenance worker.
 
-`GET /api/send-warranty-alerts` runs every five minutes. It retries temporary
-failures after five minutes and then fifteen minutes, with a maximum of three
-send attempts. It recovers interrupted send leases after ten minutes. Conditional
+The only scheduled database check runs daily at noon in America/Los_Angeles.
+Vercel calls GET /api/send-warranty-alerts at 19:00 and 20:00 UTC, and the
+non-noon invocation exits before database or messaging work. An idle run makes
+one database read. An immediate text is still attempted for each new submission.
+Temporary failures become eligible after five and then fifteen minutes, but
+retries and carrier checks wait for the next daily run. Three send attempts
+are allowed. Interrupted leases become eligible for recovery after ten minutes. Conditional
 database updates prevent concurrent runs from routinely sending the same alert.
 Each invocation processes up to five sends/status checks, stopping before another
 item once its 45-second work budget has elapsed. Individual outbound requests
@@ -50,8 +71,7 @@ queued for status checks.
    in source, URLs, screenshots, or logs. Vercel sends its value in a Bearer header.
 3. Deploy the application to `dryerdudes-site`, production branch `restor`.
 
-The existing unbooked-followup worker also accepts Vercel's Bearer header so the
-new cron secret does not disrupt its previously configured schedule.
+The unbooked follow-up schedule is disabled during warranty-only service.
 
 ## Maintenance checks
 
@@ -75,7 +95,7 @@ do not reset accepted messages unless their delivery failure is confirmed.
 ## Verification
 
 Run `node --test tests/*.test.*`. The warranty tests cover authenticated ticket
-submission, fixed recipient, failed inserts, ordinary questions, preserved
+submission, fixed recipient, failed inserts, rejection of ordinary questions, preserved
 customer success after notification failure, protected maintenance access,
 concurrent claims, retries and limits, stale leases, provider delivery checks,
 and persistence failures after an accepted send.

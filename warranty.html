@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b1626">
+  <title>Warranty service | Dryer Dudes</title>
+  <meta name="description" content="Dryer Dudes is temporarily pausing new appointments. If the same issue has returned, request a review under our one-year limited repair warranty.">
+  <link rel="canonical" href="https://www.dryerdudes.com/">
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; font: 1rem/1.55 system-ui, sans-serif; color: #eef6ff; background: radial-gradient(ellipse at 12% 22%,#103744,transparent 55%),#0b1626 }
+    main { width: min(1110px, 100%); margin: auto; min-height: 100vh; min-height: 100svh; padding: 48px 38px; display: grid; grid-template-columns: 0.88fr 1.12fr; align-items: center; gap: clamp(36px,6vw,88px) }
+    img { display: block; width: 225px; height: auto; margin: 0 0 17px -31px }
+    h1,h2,p { margin: 0 }
+    h1,h2 { letter-spacing: -.035em; line-height: 1.1 }
+    h1 { font-size: clamp(2.8rem, 5.1vw, 4.3rem); max-width: 12ch; text-wrap: balance }
+    h2 { font-size: clamp(1.4rem, 2.3vw, 1.75rem) }
+    header > p { font-size: 1.12rem; color: #d0e0ed; margin: 20px 0 26px; max-width: 38ch }
+    details { border-top: 1px solid #396071; border-bottom: 1px solid #396071; padding: 14px 0; color: #d0e0ed }
+    details p { margin: 10px 0; font-size: .95rem }
+    summary { cursor: pointer; font-weight: 650; color: #67e7d4 }
+    a { color: inherit; text-underline-offset: 3px }
+    .form-panel { padding: clamp(24px,3vw,36px); background: #f8fbfd; color: #11243b; border-radius: 22px; box-shadow: 0 18px 52px #020a1640; min-width: 0 }
+    .intro, .help { color: #465b70; font-size: .94rem; margin-top: 9px }
+    fieldset { padding: 0; margin: 0; border: 0; min-width: 0 }
+    .fields { display: grid; grid-template-columns: 2fr 3fr; gap: 14px }
+    label { display: block; font-size: .94rem; font-weight: 650; margin-top: 18px; min-width: 0 }
+    input, textarea, button { font: inherit; font-size: 1rem; border-radius: 9px; width: 100% }
+    input, textarea { display: block; margin-top: 5px; padding: 10px 12px; color: #11243b; background: white; border: 1px solid #98afc2; font-weight: 400 }
+    textarea { resize: vertical; min-height: 104px }
+    input::placeholder,textarea::placeholder { color: #566e84; opacity: 1 }
+    .terms { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; font-size: .9rem; line-height: 1.45; color: #33485e }
+    .terms input { flex: none; width: 19px; height: 19px; margin: 2px 0 0; accent-color: #086b68 }
+    button { display: block; margin-top: 22px; padding: 13px; background: #076763; color: white; border: 0; cursor: pointer; font-weight: 700 }
+    button:hover { background: #064e4d }
+    button:disabled { opacity: .7; cursor: wait }
+    :focus-visible { outline: 3px solid #229ced; outline-offset: 3px }
+    #message:not(:empty) { margin-top: 16px; color: #9a291e; font-weight: 600 }
+    .help { text-align: center; font-size: .875rem; margin-top: 16px }
+    .help a { color: #075e60; font-weight: 600; overflow-wrap: anywhere }
+    #confirmation p { margin-top: 15px }
+    @media (max-width: 840px) {
+      main { max-width: 600px; display: block; padding: 24px 16px 36px }
+      header { margin: 0 6px 22px }
+      img { width: 150px; margin: -5px 0 8px -20px }
+      h1 { max-width: none; font-size: clamp(1.72rem,7.4vw,2.55rem) }
+      header > p { font-size: 1rem; margin: 12px 0 16px; max-width: none }
+      details { padding: 11px 0 }
+      .form-panel { padding: 24px 20px }
+    }
+    @media (max-width: 500px) { .fields { display: block } }
+  </style>
+  <script defer src="/assets/warranty.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="/assets/logo.png" width="1994" height="1330" alt="Dryer Dudes">
+      <h1>Warranty service only</h1>
+      <p>We’ve temporarily paused new appointments. We’re still here to help if the same problem returns within a year of your repair.</p>
+      <details id="warranty">
+        <summary>What does the warranty cover?</summary>
+        <p>Our one-year limited warranty covers the same issue we repaired, including our labor and the parts we supplied.</p>
+        <p>For a covered claim, Dryer Dudes may redo the repair, replace the covered part, or refund the original covered repair cost. A refund closes the claim.</p>
+        <p>New problems, different failed parts, electrical or venting issues outside the dryer, misuse and damage after the repair are excluded.</p>
+      </details>
+    </header>
+    <section class="form-panel" aria-label="Warranty review">
+      <form id="warrantyForm" method="post" action="/api/job-help-submit-question">
+        <h2>Request a warranty review</h2>
+        <p class="intro">Use the job number from your confirmation email or text. We’ll review the original repair and reply by email.</p>
+        <fieldset id="fields" disabled>
+          <div class="fields">
+            <label>Job number
+              <input id="job" type="text" placeholder="DD-123456" maxlength="20" autocapitalize="characters" autocomplete="off" required>
+            </label>
+            <label>Original booking email
+              <input id="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required>
+            </label>
+          </div>
+          <label>What’s happening with your dryer?
+            <textarea id="issue" rows="3" placeholder="Describe the issue that came back." maxlength="4000" required></textarea>
+          </label>
+          <label class="terms">
+            <input id="terms" type="checkbox" required>
+            <span>I understand that if the technician finds a different issue, I’m responsible for the service visit and any parts needed.</span>
+          </label>
+          <button type="submit" id="submit">Send warranty request</button>
+        </fieldset>
+        <noscript>Enable JavaScript to send the form or email us for warranty help.</noscript>
+        <p id="message" role="alert"></p>
+      </form>
+      <div id="confirmation" tabindex="-1" hidden>
+        <h2>Warranty request received</h2>
+        <p>Thank you. We’ll review the original repair and email you about next steps. No appointment has been scheduled yet.</p>
+      </div>
+      <p class="help">Need help finding your job number? <a href="mailto:info@dryerdudes.com?subject=Warranty%20help">Email Dryer Dudes</a></p>
+    </section>
+  </main>
+</body>
+</html>

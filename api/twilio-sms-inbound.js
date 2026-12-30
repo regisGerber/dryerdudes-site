@@ -42,14 +42,7 @@ function isOptOutMessage(body) {
   ]).has(incoming);
 }
 
-function buildReply() {
-  return (
-    "Thanks for texting Dryer Dudes. All relevant service information and online booking are available at " +
-    "https://www.dryerdudes.com/. If you already have a job, use your job reference number at " +
-    "https://www.dryerdudes.com/job-help.html to ask a question or get appointment help. " +
-    "Reply STOP to opt out."
-  );
-}
+const { phoneReply } = require("../lib/warranty-only.cjs");
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
@@ -78,7 +71,7 @@ module.exports = async function handler(req, res) {
       .send('<?xml version="1.0" encoding="UTF-8"?><Response></Response>');
   }
 
-  const reply = buildReply();
+  const reply = phoneReply;
 
   const twiml = `<?xml version="1.0" encoding="UTF-8"?>
 <Response>

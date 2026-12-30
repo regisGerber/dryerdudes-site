@@ -1,25 +1,31 @@
 {
   "crons": [
+    { "path": "/api/send-warranty-alerts", "schedule": "0 19,20 * * *" }
+  ],
+  "routes": [
+    { "src": "/$", "dest": "/warranty.html" },
     {
-      "path": "/api/send-warranty-alerts",
-      "schedule": "*/5 * * * *"
+      "src": "/(index|job-help|contact|checkout|more-options|no-one-home|pm-request|pm-schedule|property-manager|return-visit|dryer-repair-medford-southern-oregon|dryer-repair-medford|dryer-repair-pricing|electric-dryer-repair|faq|service-area|why-dryer-dudes)(?:\\.html)?/?$",
+      "dest": "/warranty.html"
     },
     {
-      "path": "/api/send-reminders",
-      "schedule": "*/5 * * * *"
+      "src": "/api/(request-appointment-options|request-times|get-available-slots|get-request-offers|select-offer|verify-offer|inspect-offer|create-checkout-session|debug-book-slot|admin_generate_offers|admin-generate-schedule-slots|send-more-options-email)(?:\\.js)?/?$",
+      "dest": "/api/service-paused"
     },
     {
-      "path": "/api/send-new-booking-alerts",
-      "schedule": "*/5 * * * *"
+      "src": "/api/(request-property-manager-setup|pm-guest-request|pm-guest-confirm|pm-scheduling|pm-confirm-offer|customer-part-arrived|return-visit-options|return-visit-schedule|job-help-cancel|job-help-authorize-entry)(?:\\.js)?/?$",
+      "dest": "/api/service-paused"
     },
     {
-      "path": "/api/send-unbooked-followups",
-      "schedule": "0 * * * *"
+      "src": "/api/pm-request-times(?:\\.js)?/?$",
+      "methods": ["POST"],
+      "dest": "/api/service-paused"
     },
     {
-      "path": "/api/send-review-requests",
-      "schedule": "*/5 * * * *"
-    }
+      "src": "/api/(send-new-booking-alerts|send-review-requests|send-reminders|send-unbooked-followups|send-booking-email|send-booking-sms)(?:\\.js)?/?$",
+      "dest": "/api/service-paused"
+    },
+    { "handle": "filesystem" }
   ],
   "functions": {
     "api/send-warranty-alerts.js": { "maxDuration": 120 },

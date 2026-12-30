@@ -1766,7 +1766,7 @@ function renderJobs() {
 
     empty.textContent =
       activeFilter === "active"
-        ? "No active property manager requests yet. Create a new request below."
+        ? "There are no active requests. New service is temporarily paused."
         : "No jobs found for this filter.";
 
     jobsList.appendChild(empty);
@@ -2326,40 +2326,8 @@ async function main() {
         "Property Manager Account"
     );
 
-    const approvalSelect =
-      newRequestForm?.querySelector(
-        '[name="total_job_approval_limit_cents"]'
-      );
-
-    const defaultApproval =
-      String(
-        currentPm.default_job_approval_limit_cents ||
-        ""
-      );
-
-    if (
-      approvalSelect &&
-      Array
-        .from(approvalSelect.options)
-        .some(
-          (option) =>
-            option.value ===
-            defaultApproval
-        )
-    ) {
-      approvalSelect.value =
-        defaultApproval;
-    }
-
-    fillDefaultKeyPickupAddress();
-
-    initPmAddressAutocomplete();
-
     wireFilters();
     wireSearch();
-    wireNewRequestButton();
-    wireVacantUnitForm();
-    wireNewRequestForm();
     wirePayBalanceButton();
 
     allJobs =

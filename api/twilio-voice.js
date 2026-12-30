@@ -1,16 +1,7 @@
 // /api/twilio-voice.js
 // Dryer Dudes incoming call greeting.
 // No voicemail. No recording.
-// Waits before answering, plays a natural MP3 greeting, then hangs up.
-
-function xmlEscape(value) {
-  return String(value ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&apos;");
-}
+// Direct callers to the warranty form during the service pause.
 
 function checkWebhookToken(req) {
   const required = process.env.TWILIO_WEBHOOK_TOKEN || "";
@@ -33,13 +24,10 @@ module.exports = async function handler(req, res) {
   // About 2 rings. Ring timing varies by carrier, so adjust 6–10 seconds if needed.
   const ringDelaySeconds = 8;
 
-  // Make sure this file exists and opens in a browser before using it.
-  const greetingUrl = "https://www.dryerdudes.com/assets/phone-greeting.mp3";
-
   const twiml = `<?xml version="1.0" encoding="UTF-8"?>
 <Response>
   <Pause length="${ringDelaySeconds}"/>
-  <Play>${xmlEscape(greetingUrl)}</Play>
+  <Say>Thanks for calling Dryer Dudes. We are temporarily taking warranty requests only. If the same issue has returned, please visit dryer dudes dot com with your job number and the email you used to book. Thank you.</Say>
   <Hangup/>
 </Response>`;
 

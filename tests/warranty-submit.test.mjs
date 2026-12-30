@@ -60,10 +60,11 @@ test('warranty submission saves before one awaited owner alert, then returns nor
   assert.equal(result.data.owner_phone, undefined);
 });
 
-test('ordinary help questions save without a warranty alert', async () => {
+test('ordinary help questions are paused before saving or texting', async () => {
   const result = await submission({ ...input, question: 'What time will you arrive?', predicted_answer_key: 'arrival_window' });
-  assert.equal(result.status, 200);
-  assert(!result.calls.some(call => call[0] === 'sms'));
+  assert.equal(result.status, 403);
+  assert.equal(result.data.code, 'warranty_only');
+  assert.deepEqual(result.calls, [['response']]);
 });
 
 test('legacy warranty marker and mixed-case warranty key trigger the same path', async () => {
@@ -131,9 +132,17 @@ test('warranty worker fails closed without the correct cron bearer token', async
 
 test('authorized GET processes the queue, and POST test cannot override recipient or message', async () => {
   const authorization = 'Bearer test-cron-secret';
-  const cron = await runWorker({ authorization });
-  assert.equal(cron.status, 200);
-  assert.deepEqual(cron.calls, [['process']]);
+  const clock = Date.now;
+  try {
+    for (const [date, noonUTC] of [['2026-12-31',20], ['2027-03-14',19], ['2027-07-01',19], ['2027-11-07',20]]) {
+      for (const hour of [19, 20]) {
+        Date.now = () => Date.parse(date + 'T' + hour + ':00:30Z');
+        const cron = await runWorker({ authorization });
+        assert.equal(cron.status, 200);
+        assert.deepEqual(cron.calls, hour === noonUTC ? [['process']] : []);
+      }
+    }
+  } finally { Date.now = clock; }
   const diagnostic = await runWorker({ method: 'POST', authorization, body: { action: 'test', to: '+15555550199', text: 'Injected' } });
   assert.equal(diagnostic.status, 200);
   assert.deepEqual(diagnostic.calls, [['test']]);

@@ -465,7 +465,7 @@
         <div></div>
 
         <div class="cta-row">
-          <button class="btn" type="button" id="newRequestBtn">New Request</button>
+          <a class="btn" href="/">Warranty help</a>
           <div class="pill" id="whoami">Not signed in</div>
           <button class="btn secondary" id="logoutBtn" type="button">Log out</button>
         </div>
@@ -625,7 +625,8 @@
       </section>
     </section>
 
-    <section class="panel" id="newRequestPanel">
+    <p>New appointments are temporarily paused. We continue to honor existing warranties.</p>
+    <section class="panel hide" id="newRequestPanel" hidden>
       <div class="row">
         <div>
           <h3>New service request</h3>
@@ -949,21 +950,6 @@
     window.__SUPABASE_ANON_KEY__ = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFtdXByd2J1aGN1cHhma2xteXpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkyNzMzMTksImV4cCI6MjA4NDg0OTMxOX0.qop2LBQQ8z-iFhTWyj4dA-pIURfBCx6OtEmEfHYWAgY";
   </script>
 
-  <script>
-    window.initPmAddressAutocomplete = function () {
-      if (window.ddInitPmAddressAutocomplete) {
-        window.ddInitPmAddressAutocomplete();
-      }
-    };
-  </script>
-
-  <script
-    src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDsvi6KSsgXQLMSC64Uv8b8Ld5Hi1Reehs&v=weekly&loading=async&libraries=places&callback=initPmAddressAutocomplete"
-    async
-    defer
-  ></script>
-
-  <script src="/phone-format.js?v=1" defer></script>
-  <script type="module" src="/pm.js?v=3"></script>
+  <script type="module" src="/pm.js?v=4"></script>
 </body>
 </html>
